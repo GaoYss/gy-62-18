@@ -10,6 +10,18 @@ from .models import EmergencyNotification
 from .services import create_notification, list_notifications, serialize_notification, update_notification
 
 
+def format_validation_error(exc):
+    if hasattr(exc, 'message_dict'):
+        messages = []
+        for field, errors in exc.message_dict.items():
+            if isinstance(errors, list):
+                messages.extend(errors)
+            else:
+                messages.append(str(errors))
+        return '；'.join(messages)
+    return str(exc)
+
+
 @csrf_exempt
 @require_http_methods(["GET", "POST", "OPTIONS"])
 def notifications_collection(request):
@@ -24,6 +36,8 @@ def notifications_collection(request):
         notification.save()
         return ok(serialize_notification(notification), status=201)
     except (ValidationError, IntegrityError, TypeError, ValueError) as exc:
+        if isinstance(exc, ValidationError):
+            return error(format_validation_error(exc))
         return error(str(exc))
 
 
@@ -45,4 +59,6 @@ def notification_detail(request, pk):
         notification.save()
         return ok(serialize_notification(notification))
     except (ValidationError, IntegrityError, TypeError, ValueError) as exc:
+        if isinstance(exc, ValidationError):
+            return error(format_validation_error(exc))
         return error(str(exc))

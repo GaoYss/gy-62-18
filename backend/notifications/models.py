@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -27,3 +28,9 @@ class EmergencyNotification(models.Model):
 
     def __str__(self):
         return self.title
+
+    def clean(self):
+        if not self.title or not self.title.strip():
+            raise ValidationError({"title": "标题不能为空"})
+        if not self.content or not self.content.strip():
+            raise ValidationError({"content": "内容不能为空"})

@@ -61,7 +61,7 @@ function clearFieldError(field) {
   if (errors[field]) {
     errors[field] = ''
   }
-  if (messageType.value === 'error') {
+  if (messageType.value === 'error' && !errors.title && !errors.content) {
     message.value = ''
     messageType.value = ''
   }
