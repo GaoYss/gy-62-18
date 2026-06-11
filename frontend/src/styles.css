@@ -191,6 +191,44 @@ textarea {
   cursor: pointer;
 }
 
+.secondary {
+  width: fit-content;
+  min-width: 128px;
+  border: 1px solid #cbd5df;
+  border-radius: 6px;
+  padding: 11px 16px;
+  background: #fff;
+  color: #3d4854;
+  cursor: pointer;
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  color: #2d6a4f;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.link-btn:hover {
+  background: #dff3e8;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 input.error,
 textarea.error {
   border-color: #e53935;

@@ -3,8 +3,11 @@
     <PageHeader eyebrow="通知" title="紧急通知" description="发布面向家属、员工或全体人员的重要信息。" />
 
     <article class="panel">
-      <h3>发布通知</h3>
+      <h3>{{ editingId ? '编辑通知' : '发布通知' }}</h3>
       <NotificationForm :model="form" :errors="errors" @submit="saveNotification" @clearError="clearFieldError" />
+      <div class="form-actions">
+        <button v-if="editingId" class="secondary" type="button" @click="cancelEdit">取消编辑</button>
+      </div>
       <p v-if="message" :class="['message', messageType]">{{ message }}</p>
     </article>
 
@@ -15,7 +18,10 @@
         <div v-for="item in notifications" :key="item.id" class="notice-card">
           <div class="notice-title">
             <strong>{{ item.title }}</strong>
-            <span :class="['badge', item.level]">{{ levelText[item.level] }}</span>
+            <div class="notice-actions">
+              <span :class="['badge', item.level]">{{ levelText[item.level] }}</span>
+              <button v-if="editingId !== item.id" class="link-btn" type="button" @click="startEdit(item)">编辑</button>
+            </div>
           </div>
           <p>{{ item.content }}</p>
           <footer>
@@ -40,6 +46,8 @@ const notifications = ref([])
 const message = ref('')
 const messageType = ref('')
 const errors = reactive({ title: '', content: '' })
+const editingId = ref(null)
+const originalSnapshot = ref(null)
 const levelText = { info: '普通', warning: '重要', critical: '紧急' }
 const targetText = { all: '全部', families: '家属', staff: '员工' }
 const initialForm = {
@@ -55,6 +63,41 @@ onMounted(loadNotifications)
 
 async function loadNotifications() {
   notifications.value = (await notificationsApi.list()).results
+}
+
+function startEdit(item) {
+  editingId.value = item.id
+  originalSnapshot.value = { ...item }
+  Object.assign(form, {
+    title: item.title,
+    content: item.content,
+    level: item.level,
+    target_group: item.target_group,
+    is_active: item.is_active
+  })
+  errors.title = ''
+  errors.content = ''
+  message.value = ''
+  messageType.value = ''
+}
+
+function cancelEdit() {
+  editingId.value = null
+  originalSnapshot.value = null
+  Object.assign(form, initialForm)
+  errors.title = ''
+  errors.content = ''
+  message.value = ''
+  messageType.value = ''
+}
+
+function restoreOriginal() {
+  if (editingId.value && originalSnapshot.value) {
+    const idx = notifications.value.findIndex(n => n.id === editingId.value)
+    if (idx !== -1) {
+      notifications.value[idx] = { ...originalSnapshot.value }
+    }
+  }
 }
 
 function clearFieldError(field) {
@@ -94,17 +137,35 @@ async function saveNotification() {
     return
   }
 
+  const payload = {
+    title: form.title.trim(),
+    content: form.content.trim(),
+    level: form.level,
+    target_group: form.target_group,
+    is_active: form.is_active
+  }
+
   try {
-    await notificationsApi.create(form)
+    if (editingId.value) {
+      await notificationsApi.update(editingId.value, payload)
+      message.value = '通知已更新'
+    } else {
+      await notificationsApi.create(payload)
+      message.value = '通知已发布'
+    }
+    messageType.value = 'success'
+    editingId.value = null
+    originalSnapshot.value = null
     Object.assign(form, initialForm)
     errors.title = ''
     errors.content = ''
-    message.value = '通知已发布'
-    messageType.value = 'success'
     await loadNotifications()
   } catch (err) {
-    message.value = err.message || '发布失败，请重试'
+    message.value = err.message || (editingId.value ? '更新失败，请重试' : '发布失败，请重试')
     messageType.value = 'error'
+    if (editingId.value) {
+      restoreOriginal()
+    }
   }
 }
 

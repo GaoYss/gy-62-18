@@ -33,5 +33,4 @@ def update_notification(notification, payload):
     for field in FIELDS:
         if field in payload:
             setattr(notification, field, payload[field])
-    notification.save()
     return notification
