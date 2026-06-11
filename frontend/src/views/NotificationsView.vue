@@ -4,8 +4,8 @@
 
     <article class="panel">
       <h3>发布通知</h3>
-      <NotificationForm :model="form" @submit="saveNotification" />
-      <p v-if="message" class="message">{{ message }}</p>
+      <NotificationForm :model="form" :errors="errors" @submit="saveNotification" />
+      <p v-if="message" :class="['message', messageType]">{{ message }}</p>
     </article>
 
     <article class="panel">
@@ -38,6 +38,8 @@ import { notificationsApi } from '../services/notifications'
 
 const notifications = ref([])
 const message = ref('')
+const messageType = ref('')
+const errors = reactive({ title: '', content: '' })
 const levelText = { info: '普通', warning: '重要', critical: '紧急' }
 const targetText = { all: '全部', families: '家属', staff: '员工' }
 const initialForm = {
@@ -55,11 +57,45 @@ async function loadNotifications() {
   notifications.value = (await notificationsApi.list()).results
 }
 
+function validateForm() {
+  errors.title = ''
+  errors.content = ''
+  let isValid = true
+
+  if (form.title.trim() === '') {
+    errors.title = '请输入标题'
+    isValid = false
+  }
+  if (form.content.trim() === '') {
+    errors.content = '请输入内容'
+    isValid = false
+  }
+
+  return isValid
+}
+
 async function saveNotification() {
-  await notificationsApi.create(form)
-  Object.assign(form, initialForm)
-  message.value = '通知已发布'
-  await loadNotifications()
+  message.value = ''
+  messageType.value = ''
+
+  if (!validateForm()) {
+    message.value = '请修正表单中的错误'
+    messageType.value = 'error'
+    return
+  }
+
+  try {
+    await notificationsApi.create(form)
+    Object.assign(form, initialForm)
+    errors.title = ''
+    errors.content = ''
+    message.value = '通知已发布'
+    messageType.value = 'success'
+    await loadNotifications()
+  } catch (err) {
+    message.value = err.message || '发布失败，请重试'
+    messageType.value = 'error'
+  }
 }
 
 function formatTime(value) {

@@ -2,7 +2,8 @@
   <form class="form-grid" @submit.prevent="$emit('submit')">
     <label>
       标题
-      <input v-model="model.title" required />
+      <input v-model="model.title" :class="{ error: errors.title }" />
+      <span v-if="errors.title" class="error-text">{{ errors.title }}</span>
     </label>
     <label>
       级别
@@ -26,7 +27,8 @@
     </label>
     <label class="span-2">
       内容
-      <textarea v-model="model.content" rows="4" required></textarea>
+      <textarea v-model="model.content" rows="4" :class="{ error: errors.content }"></textarea>
+      <span v-if="errors.content" class="error-text">{{ errors.content }}</span>
     </label>
     <button class="primary" type="submit">发布通知</button>
   </form>
@@ -34,7 +36,8 @@
 
 <script setup>
 defineProps({
-  model: { type: Object, required: true }
+  model: { type: Object, required: true },
+  errors: { type: Object, default: () => ({}) }
 })
 defineEmits(['submit'])
 </script>

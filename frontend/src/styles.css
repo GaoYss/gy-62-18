@@ -191,9 +191,30 @@ textarea {
   cursor: pointer;
 }
 
+input.error,
+textarea.error {
+  border-color: #e53935;
+  background: #fff5f5;
+}
+
+.error-text {
+  color: #e53935;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: -4px;
+}
+
 .message {
   color: #2d6a4f;
   font-weight: 700;
+}
+
+.message.error {
+  color: #e53935;
+}
+
+.message.success {
+  color: #2d6a4f;
 }
 
 .table-wrap {
