@@ -4,7 +4,7 @@
 
     <article class="panel">
       <h3>发布通知</h3>
-      <NotificationForm :model="form" :errors="errors" @submit="saveNotification" />
+      <NotificationForm :model="form" :errors="errors" @submit="saveNotification" @clearError="clearFieldError" />
       <p v-if="message" :class="['message', messageType]">{{ message }}</p>
     </article>
 
@@ -57,16 +57,26 @@ async function loadNotifications() {
   notifications.value = (await notificationsApi.list()).results
 }
 
+function clearFieldError(field) {
+  if (errors[field]) {
+    errors[field] = ''
+  }
+  if (messageType.value === 'error') {
+    message.value = ''
+    messageType.value = ''
+  }
+}
+
 function validateForm() {
   errors.title = ''
   errors.content = ''
   let isValid = true
 
-  if (form.title.trim() === '') {
+  if (!form.title || form.title.trim() === '') {
     errors.title = '请输入标题'
     isValid = false
   }
-  if (form.content.trim() === '') {
+  if (!form.content || form.content.trim() === '') {
     errors.content = '请输入内容'
     isValid = false
   }

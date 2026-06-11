@@ -2,7 +2,7 @@
   <form class="form-grid" @submit.prevent="$emit('submit')">
     <label>
       标题
-      <input v-model="model.title" :class="{ error: errors.title }" />
+      <input v-model="model.title" :class="{ error: errors.title }" @input="$emit('clearError', 'title')" />
       <span v-if="errors.title" class="error-text">{{ errors.title }}</span>
     </label>
     <label>
@@ -27,7 +27,7 @@
     </label>
     <label class="span-2">
       内容
-      <textarea v-model="model.content" rows="4" :class="{ error: errors.content }"></textarea>
+      <textarea v-model="model.content" rows="4" :class="{ error: errors.content }" @input="$emit('clearError', 'content')"></textarea>
       <span v-if="errors.content" class="error-text">{{ errors.content }}</span>
     </label>
     <button class="primary" type="submit">发布通知</button>
@@ -39,5 +39,5 @@ defineProps({
   model: { type: Object, required: true },
   errors: { type: Object, default: () => ({}) }
 })
-defineEmits(['submit'])
+defineEmits(['submit', 'clearError'])
 </script>
